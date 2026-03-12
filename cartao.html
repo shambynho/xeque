@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CREDITS | THE MASTERS JOURNEY 2026</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-blue: #00f2ff;
+            --neon-gold: #FFDE59;
+            --dark-blue: #02050e;
+            --glass: rgba(0, 242, 255, 0.05);
+        }
+
+        body {
+            background: var(--dark-blue);
+            color: white;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Rajdhani', sans-serif;
+            overflow-x: hidden;
+            perspective: 1000px;
+            padding: 40px 0;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            width: 200%;
+            height: 200%;
+            background-image: 
+                linear-gradient(rgba(0, 242, 255, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 242, 255, 0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            transform: rotateX(60deg) translateY(-50%);
+            animation: moveGrid 20s linear infinite;
+            z-index: -1;
+            top: 0;
+        }
+
+        @keyframes moveGrid {
+            from { background-position: 0 0; }
+            to { background-position: 0 1000px; }
+        }
+
+        .main-frame {
+            width: 95%;
+            max-width: 1200px;
+            min-height: 85vh;
+            background: rgba(2, 5, 14, 0.9);
+            border: 2px solid var(--neon-blue);
+            box-shadow: 0 0 50px rgba(0, 242, 255, 0.2);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: clamp(20px, 5vw, 40px);
+            border-radius: 20px;
+            margin: auto;
+        }
+
+        .header-top {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header-top span {
+            color: var(--neon-gold);
+            letter-spacing: clamp(4px, 2vw, 10px);
+            font-weight: 700;
+            font-family: 'Orbitron';
+            text-transform: uppercase;
+            font-size: clamp(0.6rem, 2vw, 0.9rem);
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(2rem, 8vw, 5rem);
+            margin: 10px 0;
+            background: linear-gradient(to bottom, #fff, var(--neon-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 15px var(--neon-blue));
+        }
+
+        /* ESTILO DO ORIENTADOR EM DESTAQUE */
+        .orientador-container {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .orientador-card {
+            background: rgba(255, 222, 89, 0.1);
+            border: 2px solid var(--neon-gold);
+            padding: 30px;
+            text-align: center;
+            width: 100%;
+            max-width: 500px;
+            clip-path: polygon(5% 0, 100% 0, 95% 100%, 0 100%);
+            box-shadow: 0 0 30px rgba(255, 222, 89, 0.2);
+            transition: 0.4s;
+        }
+
+        .orientador-card:hover {
+            background: rgba(255, 222, 89, 0.2);
+            box-shadow: 0 0 50px rgba(255, 222, 89, 0.4);
+            transform: scale(1.05);
+        }
+
+        .orientador-card h2 {
+            margin: 0;
+            font-family: 'Orbitron';
+            font-size: 2rem;
+            color: var(--neon-gold);
+            text-shadow: 0 0 10px var(--neon-gold);
+        }
+
+        .orientador-card p {
+            color: #fff;
+            letter-spacing: 5px;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-top: 5px;
+        }
+
+        /* GRID DOS DESENVOLVEDORES */
+        .dev-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            width: 100%;
+            margin-top: 20px;
+            margin-bottom: 60px;
+        }
+
+        .dev-card {
+            background: var(--glass);
+            border: 1px solid rgba(0, 242, 255, 0.2);
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            transition: 0.4s;
+            clip-path: polygon(10% 0, 100% 0, 100% 85%, 90% 100%, 0 100%, 0 15%);
+        }
+
+        .dev-card:hover {
+            transform: translateY(-5px);
+            background: rgba(0, 242, 255, 0.15);
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 20px rgba(0, 242, 255, 0.3);
+        }
+
+        .dev-card h3 {
+            margin: 0;
+            font-size: 1.4rem;
+            letter-spacing: 2px;
+            font-family: 'Orbitron';
+            color: #fff;
+        }
+
+        .dev-card p {
+            margin: 5px 0 0;
+            font-size: 0.7rem;
+            color: var(--neon-blue);
+        }
+
+        .nav-bar {
+            position: relative;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            width: 100%;
+        }
+
+        .nav-btn {
+            text-decoration: none;
+            color: var(--dark-blue);
+            background: var(--neon-blue);
+            padding: 12px 25px;
+            font-family: 'Orbitron';
+            font-weight: 900;
+            font-size: 1rem;
+            clip-path: polygon(10% 0, 100% 0, 90% 100%, 0% 100%);
+            transition: 0.3s;
+            text-align: center;
+            min-width: 160px;
+        }
+
+        .footer-info {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.6rem;
+            color: rgba(0, 242, 255, 0.5);
+            letter-spacing: 1px;
+            margin-top: 40px;
+        }
+
+        .scanner {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 2px;
+            background: var(--neon-blue);
+            box-shadow: 0 0 15px var(--neon-blue);
+            animation: scan 4s linear infinite;
+            opacity: 0.2;
+            pointer-events: none;
+        }
+
+        @keyframes scan {
+            0% { top: 0; }
+            100% { top: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-frame">
+        <div class="scanner"></div>
+
+        <div class="header-top">
+            <span>System Access: Credits Protocol</span>
+            <h1>CREDITS</h1>
+            <div style="background: var(--neon-gold); color: black; display: inline-block; padding: 5px 15px; font-weight: 900; font-size: 0.7rem; clip-path: skew(-20deg);">
+                CURSO TÉCNICO EM INFORMÁTICA
+            </div>
+        </div>
+
+        <div class="orientador-container">
+            <div class="orientador-card">
+                <p style="font-size: 0.6rem; margin: 0; color: var(--neon-gold);">[ CORE ARCHITECT / MENTOR ]</p>
+                <h2>MATEUS RIBEIRO</h2>
+                <p>ORIENTADOR</p>
+            </div>
+        </div>
+
+        <div class="dev-grid">
+            <div class="dev-card"><h3>ALINE </h3><p>Dev / Graphics</p></div>
+            <div class="dev-card"><h3>EDILAN </h3><p>Dev / Logic</p></div>
+            <div class="dev-card"><h3>MARLON</h3><p>Dev / Engine</p></div>
+            <div class="dev-card"><h3>ARIEL </h3><p>Dev / UI Design</p></div>
+            <div class="dev-card"><h3>IGOR </h3><p>Dev / Security</p></div>
+            <div class="dev-card"><h3>JOÃO</h3><p>Dev / Database</p></div>
+            <div class="dev-card"><h3>LUCAS</h3><p>Dev / Audio</p></div>
+            <div class="dev-card"><h3>CHARLES</h3><p>Dev / Core System</p></div>
+        </div>
+
+        <div class="nav-bar">
+            <a href="index.html" class="nav-btn">EXIT TO SITE</a>
+            <a href="jogo.html" class="nav-btn" style="background: var(--neon-gold);">BACK TO GAME</a>
+        </div>
+
+        <div class="footer-info">
+            <span>LOCATION: PORTO VELHO - RO</span>
+            <span>IDEP KERNEL V.2026.4</span>
+        </div>
+    </div>
+
+</body>
+</html>

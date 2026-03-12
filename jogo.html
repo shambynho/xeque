@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARENA SUPREMA | XADREZ ESTRATÉGICO</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --neon: #00f2ff;
+            --gold: #ffde59;
+            --red: #ff0055;
+            --bg: #030816;
+            --casa-size: 11vw;
+            --hint: rgba(0, 242, 255, 0.3);
+            /* Novas variáveis de brilho para as peças */
+            --glow-azul: 0 0 5px rgba(0, 242, 255, 0.8), 0 0 10px rgba(0, 242, 255, 0.4);
+            --glow-ouro: 0 0 5px rgba(255, 222, 89, 0.8), 0 0 10px rgba(255, 222, 89, 0.4);
+        }
+
+        @media (min-width: 768px) { :root { --casa-size: 8vh; } }
+        @media (min-width: 1024px) { :root { --casa-size: 85px; } }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; cursor: crosshair; }
+
+        body {
+            background: var(--bg);
+            color: white; font-family: 'Share Tech Mono', monospace;
+            min-height: 100vh; overflow-x: hidden;
+            display: flex; flex-direction: column;
+            position: relative;
+        }
+
+        #bg-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -2; }
+
+        header {
+            padding: 2vh 0; text-align: center; z-index: 10;
+            background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(5px);
+            border-bottom: 2px solid var(--neon);
+            box-shadow: 0 0 20px rgba(0, 242, 255, 0.3);
+        }
+
+        .glitch-title {
+            font-size: 2.2rem; font-family: 'Orbitron'; font-weight: 900;
+            text-transform: uppercase; letter-spacing: 8px;
+            animation: pulseGlow 2s infinite, colorCycle 4s infinite;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { filter: drop-shadow(0 0 5px var(--neon)); }
+            50% { filter: drop-shadow(0 0 15px var(--neon)); }
+        }
+
+        @keyframes colorCycle {
+            0%, 100% { color: var(--neon); }
+            50% { color: var(--gold); }
+        }
+
+        .viewport {
+            display: flex; flex-direction: column;
+            gap: 15px; flex: 1; padding: 15px; align-items: center;
+            z-index: 1;
+        }
+        @media (min-width: 1024px) {
+            .viewport { display: grid; grid-template-columns: 320px 1fr 300px; gap: 20px; padding: 20px; align-items: start; }
+        }
+
+        .hud-panel {
+            background: rgba(0, 20, 40, 0.6);
+            border: 2px solid rgba(0, 242, 255, 0.4);
+            border-radius: 20px; padding: 20px;
+            width: 100%; max-width: 400px;
+            display: flex; flex-direction: column;
+            gap: 12px; backdrop-filter: blur(10px);
+        }
+
+        .hud-title { 
+            color: var(--neon); 
+            font-family: 'Orbitron'; 
+            font-size: 1.4rem;
+            margin-bottom: 15px; 
+            border-bottom: 2px solid #333;
+            text-align: center;
+            padding-bottom: 5px;
+        }
+
+        .dica-rosto { font-size: 5rem; filter: drop-shadow(0 0 15px var(--neon)); animation: bounce 2s infinite; text-align: center;}
+        
+        .dica-texto { 
+            font-size: 1.1rem;
+            color: #fff; 
+            text-align: center; 
+            background: rgba(0,0,0,0.5); 
+            padding: 15px; 
+            border-radius: 10px; 
+            border-left: 5px solid var(--neon);
+            line-height: 1.4;
+        }
+
+        .board-wrapper {
+            position: relative; padding: 10px; background: rgba(255,255,255,0.05);
+            border-radius: 10px; justify-self: center;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+        }
+
+        #tabuleiro { display: grid; grid-template-columns: repeat(8, var(--casa-size)); grid-template-rows: repeat(8, var(--casa-size)); border: 3px solid #fff; }
+        .casa { width: var(--casa-size); height: var(--casa-size); display: flex; align-items: center; justify-content: center; position: relative; }
+        .c-escura { background: rgba(26, 30, 46, 0.9); }
+        .c-clara { background: rgba(248, 249, 250, 0.9); }
+        
+        .movimento-possivel::after {
+            content: ''; width: 15px; height: 15px;
+            background: var(--hint); border-radius: 50%;
+            position: absolute; box-shadow: 0 0 10px var(--neon);
+        }
+
+        /* Estilização das Peças com Bordas de Brilho */
+        .peca-img { 
+            font-size: 2.7rem; 
+            transition: 0.3s; 
+            z-index: 2; 
+            user-select: none;
+        }
+        
+        .peca-azul {
+            color: var(--neon);
+            text-shadow: var(--glow-azul);
+        }
+
+        .peca-ouro {
+            color: var(--gold);
+            text-shadow: var(--glow-ouro);
+        }
+
+        .selected { background: var(--red) !important; box-shadow: inset 0 0 20px #000; }
+
+        .placar-card {
+            background: rgba(255,255,255,0.03); border: 1px solid #333; padding: 20px;
+            border-radius: 12px; margin-bottom: 10px; text-align: center;
+            transition: 0.5s;
+        }
+        .pontuacao { font-size: 2.5rem; font-weight: 900; font-family: 'Orbitron'; margin-top: 5px; }
+        
+        .active-azul { border-color: var(--neon); box-shadow: 0 0 20px var(--neon); background: rgba(0, 242, 255, 0.15); }
+        .active-gold { border-color: var(--gold); box-shadow: 0 0 20px var(--gold); background: rgba(255, 222, 89, 0.15); }
+
+        .btn-cyber {
+            position: relative; width: 100%; padding: 14px; margin-top: 10px;
+            background: transparent; font-family: 'Orbitron'; font-weight: 900;
+            color: var(--neon); border: 2px solid var(--neon); text-transform: uppercase;
+            cursor: pointer; clip-path: polygon(10% 0, 100% 0, 100% 70%, 90% 100%, 0 100%, 0 30%);
+            transition: 0.3s;
+        }
+
+        .btn-cyber:hover { background: var(--neon); color: black; box-shadow: 0 0 15px var(--neon); }
+        .btn-home { border-color: var(--gold); color: var(--gold); margin-bottom: 5px; }
+        .btn-home:hover { background: var(--gold); color: black; box-shadow: 0 0 15px var(--gold); }
+
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+        .shake { animation: shakeAnim 0.4s; }
+        @keyframes shakeAnim { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+    </style>
+</head>
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+
+    <header>
+        <h1 class="glitch-title">ARENA SUPREMA</h1>
+        <p style="color: var(--neon); letter-spacing: 3px; font-size: 0.8rem;">ESTRATÉGIA EM TEMPO REAL</p>
+    </header>
+
+    <div class="viewport">
+        <aside class="hud-panel">
+            <h2 class="hud-title">📡 INFO TÁTICA</h2>
+            <div class="dica-rosto">🤖</div>
+            <div id="msg-tática" class="dica-texto">Selecione uma unidade para iniciar o protocolo de combate.</div>
+            
+            <div style="margin-top: 20px; font-size: 0.9rem; color: #aaa; text-align: center;">
+                <b style="color: var(--gold)">CAPTURA DE PONTOS:</b><br>
+                ♟️: 10 | 🏰/🧔/🦄: 30 | 👸: 90
+            </div>
+        </aside>
+
+        <main class="board-wrapper" id="shake-target">
+            <div id="tabuleiro"></div>
+        </main>
+
+        <aside class="hud-panel" style="border-color: var(--gold);">
+            <h2 style="color: var(--gold); font-family: 'Orbitron'; font-size: 1.1rem; margin-bottom: 15px; text-align: center;">🏆 STATUS DA BATALHA</h2>
+            
+            <div id="p-azul" class="placar-card active-azul">
+                <div style="font-size: 0.8rem;">SQUAD AZUL</div>
+                <div id="score-azul" class="pontuacao" style="color: var(--neon);">00</div>
+            </div>
+
+            <div id="p-ouro" class="placar-card">
+                <div style="font-size: 0.8rem;">SQUAD OURO</div>
+                <div id="score-ouro" class="pontuacao" style="color: var(--gold);">00</div>
+            </div>
+            
+            <button onclick="window.location.href='index.html'" class="btn-cyber btn-home">VOLTAR PARA INÍCIO</button>
+            <button onclick="location.reload()" class="btn-cyber" style="border-color: var(--red); color: var(--red);">REINICIAR PARTIDA</button>
+        </aside>
+    </div>
+
+<script>
+    const canvas = document.getElementById('bg-canvas');
+    const ctx = canvas.getContext('2d');
+    let meteoros = [];
+    function ajustar() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    ajustar();
+    class Meteoro {
+        constructor() { this.init(); }
+        init() { this.x = Math.random() * canvas.width; this.y = Math.random() * -canvas.height; this.v = Math.random() * 3 + 1; }
+        draw() { ctx.fillStyle = "rgba(255,255,255,0.2)"; ctx.fillRect(this.x, this.y, 1, 1); this.y += this.v; if(this.y > canvas.height) this.init(); }
+    }
+    for(let i=0; i<50; i++) meteoros.push(new Meteoro());
+    function animar() { ctx.clearRect(0,0,canvas.width,canvas.height); meteoros.forEach(m => m.draw()); requestAnimationFrame(animar); }
+    animar();
+
+    const grid = document.getElementById('tabuleiro');
+    const msg = document.getElementById('msg-tática');
+    const shakeTarget = document.getElementById('shake-target');
+    
+    let sel = null;
+    let turno = 'azul';
+    let pontosAzul = 0;
+    let pontosOuro = 0;
+
+    const pecasCfg = {
+        'peao': { img: '♟️', valor: 10 },
+        'torre': { img: '🏰', valor: 30 },
+        'cavalo': { img: '🦄', valor: 30 },
+        'bispo': { img: '🧔', valor: 30 },
+        'rainha': { img: '👸', valor: 90 },
+        'rei': { img: '👑', valor: 0 }
+    };
+
+    let mapa = [
+        ['torre2','cavalo2','bispo2','rainha2','rei2','bispo2','cavalo2','torre2'],
+        ['peao2','peao2','peao2','peao2','peao2','peao2','peao2','peao2'],
+        ['','','','','','','',''],['','','','','','','',''],
+        ['','','','','','','',''],['','','','','','','',''],
+        ['peao','peao','peao','peao','peao','peao','peao','peao'],
+        ['torre','cavalo','bispo','rainha','rei','bispo','cavalo','torre']
+    ];
+
+    function estaLivre(r1, c1, r2, c2) {
+        let dr = Math.sign(r2 - r1), dc = Math.sign(c2 - c1);
+        let r = r1 + dr, c = c1 + dc;
+        while (r !== r2 || c !== c2) {
+            if (mapa[r][c] !== '') return false;
+            r += dr; c += dc;
+        }
+        return true;
+    }
+
+    function validar(p, r1, c1, r2, c2) {
+        if (r2 < 0 || r2 > 7 || c2 < 0 || c2 > 7) return false;
+        const dr = Math.abs(r2 - r1), dc = Math.abs(c2 - c1);
+        const tipo = p.replace('2','');
+        const alvo = mapa[r2][c2];
+        const corPeca = p.includes('2') ? 'ouro' : 'azul';
+        const corAlvo = alvo !== '' ? (alvo.includes('2') ? 'ouro' : 'azul') : null;
+
+        if (corAlvo === corPeca) return false;
+
+        switch(tipo) {
+            case 'peao':
+                const dir = corPeca === 'ouro' ? 1 : -1;
+                const start = corPeca === 'ouro' ? 1 : 6;
+                if (dc === 0 && alvo === '') {
+                    if (r2 - r1 === dir) return true;
+                    if (r1 === start && r2 - r1 === 2 * dir && mapa[r1 + dir][c1] === '') return true;
+                }
+                if (dc === 1 && r2 - r1 === dir && alvo !== '') return true;
+                return false;
+            case 'torre': return (r1 === r2 || c1 === c2) && estaLivre(r1, c1, r2, c2);
+            case 'bispo': return dr === dc && estaLivre(r1, c1, r2, c2);
+            case 'cavalo': return (dr === 2 && dc === 1) || (dr === 1 && dc === 2);
+            case 'rainha': return (dr === dc || r1 === r2 || c1 === c2) && estaLivre(r1, c1, r2, c2);
+            case 'rei': return dr <= 1 && dc <= 1;
+        }
+        return false;
+    }
+
+    function desenhar() {
+        grid.innerHTML = '';
+        for(let r=0; r<8; r++) {
+            for(let c=0; c<8; c++) {
+                const casa = document.createElement('div');
+                casa.className = `casa ${(r+c)%2===0 ? 'c-clara' : 'c-escura'}`;
+                if (sel && validar(mapa[sel.r][sel.c], sel.r, sel.c, r, c)) casa.classList.add('movimento-possivel');
+                if(sel && sel.r === r && sel.c === c) casa.classList.add('selected');
+                
+                const id = mapa[r][c];
+                if(id) {
+                    const isOuro = id.includes('2');
+                    const classeTime = isOuro ? 'peca-ouro' : 'peca-azul';
+                    casa.innerHTML = `<span class="peca-img ${classeTime}">${pecasCfg[id.replace('2','')].img}</span>`;
+                }
+                casa.onclick = () => processarClique(r, c);
+                grid.appendChild(casa);
+            }
+        }
+    }
+
+    function processarClique(r, c) {
+        const id = mapa[r][c];
+        const corDestaPeca = id ? (id.includes('2') ? 'ouro' : 'azul') : null;
+        if (sel && validar(mapa[sel.r][sel.c], sel.r, sel.c, r, c)) executarJogada(sel.r, sel.c, r, c);
+        else if (id && corDestaPeca === turno) { sel = {r, c}; msg.innerText = "Alvo selecionado. Aguardando coordenadas."; desenhar(); }
+        else {
+            if (sel) { shakeTarget.classList.add('shake'); setTimeout(() => shakeTarget.classList.remove('shake'), 400); }
+            sel = null; desenhar();
+        }
+    }
+
+    function executarJogada(r1, c1, r2, c2) {
+        const pecaAtacante = mapa[r1][c1];
+        const pecaAlvo = mapa[r2][c2];
+
+        if (pecaAlvo !== '') {
+            const pontosGanhos = pecasCfg[pecaAlvo.replace('2','')].valor;
+            if (turno === 'azul') {
+                pontosAzul += pontosGanhos;
+                document.getElementById('score-azul').innerText = pontosAzul.toString().padStart(2, '0');
+            } else {
+                pontosOuro += pontosGanhos;
+                document.getElementById('score-ouro').innerText = pontosOuro.toString().padStart(2, '0');
+            }
+            if (pecaAlvo.includes('rei')) { finalizarJogo(turno); return; }
+        }
+
+        mapa[r2][c2] = pecaAtacante;
+        mapa[r1][c1] = '';
+        turno = (turno === 'azul') ? 'ouro' : 'azul';
+        atualizarHUD();
+        sel = null;
+        desenhar();
+    }
+
+    function atualizarHUD() {
+        document.getElementById('p-azul').classList.toggle('active-azul', turno === 'azul');
+        document.getElementById('p-ouro').classList.toggle('active-gold', turno === 'ouro');
+        msg.innerText = `Turno do Time ${turno.toUpperCase()}.`;
+    }
+
+    function finalizarJogo(vencedor) {
+        const coresConfete = vencedor === 'azul' ? ['#00f2ff', '#0066ff', '#ffffff'] : ['#ffde59', '#ffcc00', '#ffffff'];
+        const duration = 3 * 1000;
+        const end = Date.now() + duration;
+
+        (function frame() {
+            confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: coresConfete });
+            confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: coresConfete });
+            if (Date.now() < end) requestAnimationFrame(frame);
+        }());
+
+        confetti({ particleCount: 200, spread: 100, origin: { y: 0.6 }, colors: coresConfete });
+
+        setTimeout(() => {
+            alert(`SISTEMA INVADIDO! VITÓRIA TOTAL DO TIME ${vencedor.toUpperCase()}!`);
+            location.reload();
+        }, 1500);
+    }
+
+    desenhar();
+</script>
+</body>
+</html>
